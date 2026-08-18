@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple, fast, and feature-rich Todo App Dashboard with webstorage persistence.">
+  <title>TaskPulse - Todo Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 11 12 14 22 4"></polyline>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>TaskPulse</h1>
+          <span class="brand-subtitle">Todo Dashboard</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-export" class="btn btn-secondary" title="Export tasks to JSON file">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Export
+        </button>
+        <button id="btn-import-trigger" class="btn btn-secondary" title="Import tasks from JSON file">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          Import
+        </button>
+        <input type="file" id="file-import" accept=".json" style="display: none;">
+        <button id="btn-open-modal" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          New Task
+        </button>
+      </div>
+    </header>
+
+    <!-- Overview Metrics Cards Banner -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon total-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </div>
+        <div class="metric-content">
+          <span class="metric-label">Total Tasks</span>
+          <span class="metric-value" id="stat-total">0</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon pending-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div class="metric-content">
+          <span class="metric-label">Pending</span>
+          <span class="metric-value" id="stat-pending">0</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon completed-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <div class="metric-content">
+          <span class="metric-label">Completed</span>
+          <span class="metric-value" id="stat-completed">0</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon urgent-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <div class="metric-content">
+          <span class="metric-label">High Priority</span>
+          <span class="metric-value" id="stat-high">0</span>
+        </div>
+      </div>
+
+      <div class="metric-card progress-card">
+        <div class="metric-header-row">
+          <span class="metric-label">Completion Rate</span>
+          <span class="progress-percent" id="stat-progress-text">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="stat-progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toolbar Filters & Controls -->
+    <section class="toolbar-section">
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="input-search" placeholder="Search tasks by title or description...">
+        <button id="btn-clear-search" class="clear-search-btn" style="display: none;" title="Clear search">&times;</button>
+      </div>
+
+      <div class="filters-row">
+        <div class="status-tabs">
+          <button class="tab-btn active" data-status="all">All</button>
+          <button class="tab-btn" data-status="active">Active</button>
+          <button class="tab-btn" data-status="completed">Completed</button>
+        </div>
+
+        <div class="select-group">
+          <label for="select-category">Category:</label>
+          <select id="select-category" class="custom-select">
+            <option value="all">All Categories</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Health">Health</option>
+            <option value="Finance">Finance</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="select-group">
+          <label for="select-priority">Priority:</label>
+          <select id="select-priority" class="custom-select">
+            <option value="all">All Priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+
+        <div class="select-group">
+          <label for="select-sort">Sort By:</label>
+          <select id="select-sort" class="custom-select">
+            <option value="created-desc">Newest First</option>
+            <option value="created-asc">Oldest First</option>
+            <option value="due-asc">Due Date (Earliest)</option>
+            <option value="priority-desc">Priority (High to Low)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sub-bar Quick Actions -->
+    <div class="list-meta-bar">
+      <div class="list-count-info" id="list-count-info">
+        Showing 0 tasks
+      </div>
+      <div class="bulk-actions">
+        <button id="btn-clear-completed" class="btn btn-text-danger">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          Clear Completed
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Tasks Container -->
+    <main class="tasks-main">
+      <div id="tasks-list" class="tasks-list">
+        <!-- Task items dynamically rendered via app.js -->
+      </div>
+
+      <!-- Empty State View -->
+      <div id="empty-state" class="empty-state" style="display: none;">
+        <div class="empty-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <h3 id="empty-title">No tasks found</h3>
+        <p id="empty-desc">Create a new task to get started with your dashboard.</p>
+        <button id="btn-empty-add" class="btn btn-primary mt-3">Add Your First Task</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Dialog for Task Creation / Editing -->
+  <div id="task-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">New Task</h2>
+        <button id="btn-close-modal" class="close-modal-btn">&times;</button>
+      </div>
+      <form id="task-form">
+        <input type="hidden" id="task-id">
+        
+        <div class="form-group">
+          <label for="task-title-input">Task Title <span class="required-star">*</span></label>
+          <input type="text" id="task-title-input" required placeholder="What needs to be done?" maxlength="120">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half-width">
+            <label for="task-category-input">Category</label>
+            <select id="task-category-input" class="custom-select">
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+              <option value="Health">Health</option>
+              <option value="Finance">Finance</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group half-width">
+            <label for="task-priority-input">Priority</label>
+            <select id="task-priority-input" class="custom-select">
+              <option value="low">Low Priority</option>
+              <option value="medium" selected>Medium Priority</option>
+              <option value="high">High Priority</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-due-input">Due Date</label>
+          <input type="date" id="task-due-input">
+        </div>
+
+        <div class="form-group">
+          <label for="task-desc-input">Description (Optional)</label>
+          <textarea id="task-desc-input" rows="3" placeholder="Add additional details or notes..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-modal" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="btn-save-task" class="btn btn-primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
